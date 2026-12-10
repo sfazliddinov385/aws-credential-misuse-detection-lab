@@ -56,7 +56,21 @@ The simulated benchmark could not show this. Its jobs were given a small, fixed 
 
 **The fix.** Address ranges can now be named. `canarypulse detect` and `canarypulse baseline` take `--aws-ranges ip-ranges.json`, AWS's published list of its own ranges, and label a caller inside AWS as `aws:<region>` in place of its /24. An inventory file can name a site's own ranges under `networks`. A role that always runs in one AWS region then has one familiar network, and the same role appearing from AWS ranges in another region is still new. For the Splunk searches the same change is a CIDR lookup in place of the /24 expression in detections/cloudtrail.spl. That Splunk form is described in docs/splunk-parity.md and has not been run.
 
-The measurement after the fix will be added here.
+**Before and after.** The same check was run again on the same logs with `--aws-ranges` turned on (commit `4c01c5c`, warm-up still waived). The counts are events from the three scheduled lab roles that were marked as coming from a new network.
+
+| Day (UTC) | Lab role events marked new, before | After |
+| --- | ---: | ---: |
+| 7 December | 246 | 0 |
+| 8 December | 246 | 0 |
+| 9 December | 285 | 0 |
+| 10 December (part day) | 69 | 0 |
+
+1,459 of the 1,854 events now carry the one label `aws:us-east-2`. The page on the account owner's session on 10 December is still raised, on two signals in place of three.
+
+Two things are still marked new after the fix, and both are left as they are:
+
+- `lab-audit` on 8 December (11 events). It runs every three days, and that was only its second day. A network is not familiar until it has been seen on two different days, so the rule is working as written.
+- The GitHub pipeline (12 to 24 events a day). GitHub's runners are not inside AWS and use a different address on most runs, so this is the same flaw from a different provider. GitHub publishes its runner ranges, and they can be named in the inventory file under `networks`. That has not been done or measured yet.
 
 ## What happens next
 
