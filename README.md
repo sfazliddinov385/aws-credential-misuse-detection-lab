@@ -52,6 +52,7 @@ A second kind of attack is counted on its own: one attacker trying several stole
 - An earlier version of this test failed its own false-alarm limit (1.04 a day against a limit of 1.0). The rules and the test were fixed and re-run on accounts never seen before. The failed run is recorded in the [test method](eval/README.md).
 - On [one hour of real logs](eval/results/public.json) the rate limit fired on a real Terraform account. Most CanaryPulse rules could not run there, because they need 30 days of history.
 - The Splunk check uses small test files, not a full log index.
+- Real logs from a live AWS lab showed a flaw the test data could not: jobs that run inside AWS leave from a different address almost every run, so the "new network" signal fired on nearly all of their normal work. It is fixed by naming AWS's own address ranges, and the Splunk version of that fix has not been run yet. [What was found](docs/aws-lab/README.md)
 - The tarpit is measured against a script on one machine. Nobody knows how a real attacker reacts to it.
 - The AI agent timing test is one short run on one machine.
 - It can say an account is behaving oddly. It cannot prove an AI agent is behind it.
@@ -118,7 +119,7 @@ More commands: `canarypulse --help`.
 
 ## How it was checked
 
-- **Tests.** 59 automated tests cover the signals, the response rules, the tarpit and the data generator.
+- **Tests.** 61 automated tests cover the signals, the response rules, the tarpit and the data generator.
 - **Splunk.** All eleven queries were run in a real Splunk container and gave the same rows as the SQL version. A broken copy of each was correctly rejected. The eleven searches that read raw CloudTrail records were checked the same way and matched the Python importer. [How to run it](docs/splunk-parity.md) · [Saved result](eval/results/parity.json)
 - **Fair scoring.** The test data never tells a signal the answer. Attacks and normal jobs are built from the same list of real AWS call names, and a test enforces this. The final numbers come from 10 accounts that were never looked at while the rules were being designed. Five earlier sets were looked at and thrown out, including one that failed. [Details](eval/README.md)
 - **Repeatable.** Running the full test twice gives the same numbers.

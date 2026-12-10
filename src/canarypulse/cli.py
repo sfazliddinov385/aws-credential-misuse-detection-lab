@@ -17,6 +17,7 @@ from .detect.engine import cases, detector_names, expand
 from .graph.lineage import load_graph, scenario
 from .ingest.loader import DAY, History, import_trace, review, write_lookups
 from .ingest.models import Event
+from .ingest.normalize import Places
 from .report.packet import packet, write_packet
 
 
@@ -82,6 +83,21 @@ def demo(which, out):
     return report
 
 
+def places(a, inventory):
+    """Named address ranges from --aws-ranges and the inventory's `networks` map, if any."""
+    named = inventory.get("networks")
+    if not a.aws_ranges and not named:
+        return None
+    published = json.loads(a.aws_ranges.read_text()) if a.aws_ranges else None
+    return Places.load(published, named)
+
+
+RANGES_HELP = (
+    "AWS's ip-ranges.json. Callers inside AWS are then labelled by region, not by /24. "
+    "Get it from https://ip-ranges.amazonaws.com/ip-ranges.json"
+)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="canarypulse", description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
@@ -94,6 +110,7 @@ def main(argv=None):
     p.add_argument("path", type=Path)
     p.add_argument("--format", choices=["cloudtrail", "normalized"], default="cloudtrail")
     p.add_argument("--history", type=Path, help="Prior, already-delivered CloudTrail observations")
+    p.add_argument("--aws-ranges", type=Path, help=RANGES_HELP)
     p.add_argument("--inventory", type=Path, help="JSON arrays: canary_ids, change_roles")
     p.add_argument(
         "--as-of",
@@ -116,6 +133,7 @@ def main(argv=None):
     p.add_argument("history", type=Path, help="CloudTrail JSON for the last 30 days")
     p.add_argument("--inventory", type=Path, help="JSON arrays: canary_ids, change_roles")
     p.add_argument("--as-of", type=int, help="Unix milliseconds; default is the next UTC midnight")
+    p.add_argument("--aws-ranges", type=Path, help=RANGES_HELP)
     p.add_argument("--out", type=Path, default=Path("lookups"))
     p = subs.add_parser("policy", help="Evaluate a trusted dry-run policy input")
     p.add_argument("path", type=Path)
@@ -160,7 +178,9 @@ def main(argv=None):
             ]
             if a.as_of is not None:
                 events = [e for e in events if e.ingest_time <= a.as_of]
-        review(events, import_trace(a.history) if a.history else (), inventory)
+        review(
+            events, import_trace(a.history) if a.history else (), inventory, places(a, inventory)
+        )
         result = packet(events)
         if a.out:
             write_packet(result, a.out)
@@ -177,7 +197,7 @@ def main(argv=None):
     elif a.command == "baseline":
         inventory = json.loads(a.inventory.read_text()) if a.inventory else {}
         hist, latest = History(), 0
-        for e in import_trace(a.history):
+        for e in (places(a, inventory) or Places()).apply(import_trace(a.history)):
             hist.observe(e)
             latest = max(latest, e.event_time)
         as_of = a.as_of if a.as_of is not None else (latest // DAY + 1) * DAY

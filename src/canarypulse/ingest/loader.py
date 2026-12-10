@@ -116,9 +116,12 @@ def allowed(inventory):
     return set(roles), set(listed["user_agents"] + extra.get("user_agents", []))
 
 
-def review(events, history=(), inventory=None):
+def review(events, history=(), inventory=None, places=None):
     """Add role history and the owner's inventory to imported events. Returns the History."""
     hist = History()
+    if places:
+        places.apply(events)
+        places.apply(history)
     if history and events:
         cutoff = min(e.event_time for e in events)
         for e in history:

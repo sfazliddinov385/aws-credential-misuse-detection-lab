@@ -35,6 +35,8 @@ Role history comes from three lookup files, written by `canarypulse baseline his
 
 Copy them into a Splunk app's `lookups` folder and re-create them once a day. A site with its own address plan should replace the /24 label with a CIDR lookup of its offices, VPN ranges and CI runners.
 
+The same applies to anything that runs inside a cloud provider. Real CloudTrail from the lab showed one Lambda job on 189 different /24 blocks in six days. The Python importer handles this with `--aws-ranges`. In Splunk, load AWS's ip-ranges.json prefixes into a lookup with `match_type = CIDR(ip_prefix)` and set `network` from it before the /24 fallback. That Splunk form has not been executed or compared with the importer.
+
 `python scripts/parity.py --raw` checks this path. It loads twelve days of made-up CloudTrail records through the Python importer to build the history, writes the lookup files into the Splunk container, indexes one more day of raw records, and requires each of the eleven searches to return the same credential and evidence rows as the importer and DuckDB. The day under review holds a stolen long-lived key used from two new networks, its owner's normal morning, two more credentials tried once each from the same source, a canary key, a self-labelled session, a planned release, a role with no session issuer and a record delivered twice. The fixture is eval/datasets/raw_fixture.py.
 
 The arguments of a call are hashed from the raw `requestParameters` text in Splunk and from sorted JSON in Python. The two hashes differ, and only equality between consecutive calls is used, so results agree unless two calls send the same arguments in a different key order.
