@@ -70,7 +70,11 @@ The simulated benchmark could not show this. Its jobs were given a small, fixed 
 Two things are still marked new after the fix, and both are left as they are:
 
 - `lab-audit` on 8 December (11 events). It runs every three days, and that was only its second day. A network is not familiar until it has been seen on two different days, so the rule is working as written.
-- The GitHub pipeline (12 to 24 events a day). GitHub's runners are not inside AWS and use a different address on most runs, so this is the same flaw from a different provider. GitHub publishes its runner ranges, and they can be named in the inventory file under `networks`. That has not been done or measured yet.
+- The GitHub pipeline (12 to 24 events a day). GitHub's runners are not inside AWS and use a different address on most runs, so this is the same flaw from a different provider.
+
+**Second fix, same day.** `--github-meta meta.json` takes GitHub's published address list and labels its hosted runners `github:actions`. Run again on the same logs with both lists on, the pipeline's events marked new went from 12, 24, 24 and 1 on the four days to 0 on each. The only events still marked new are `lab-audit` on its second day and the account owner's own session, and the page on that session is still raised.
+
+**What this fix costs.** A wide label is easier to hide inside. An intruder who uses a stolen key from a machine in the same AWS region, or from their own GitHub runner, now arrives from a network the role already knows, where the /24 label would have marked them as new. The other signals do not depend on the network and still apply. A site that knows its own exit addresses should name those exact ranges in the inventory file under `networks`, which win over both lists. How much detection this trade gives up has not been measured. The blind attack test includes attacks from inside the same region for that reason.
 
 ## What happens next
 

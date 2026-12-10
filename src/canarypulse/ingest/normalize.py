@@ -58,11 +58,13 @@ class Places:
         self.lengths = sorted(self.tables, reverse=True)
 
     @classmethod
-    def load(cls, aws_ranges=None, named=None):
-        """aws_ranges: AWS's published ip-ranges.json, parsed. named: {cidr: label}."""
+    def load(cls, aws_ranges=None, named=None, github_meta=None):
+        """aws_ranges: AWS's ip-ranges.json. github_meta: GitHub's /meta. named: {cidr: label}."""
         ranges = [
             (p["ip_prefix"], f"aws:{p['region']}") for p in (aws_ranges or {}).get("prefixes", [])
         ]
+        # GitHub-hosted runners sit outside AWS and change address on most runs.
+        ranges += [(c, "github:actions") for c in (github_meta or {}).get("actions", [])]
         # A site's own names win over the provider list when both cover an address.
         mine = cls(list((named or {}).items()))
         table = cls(ranges)

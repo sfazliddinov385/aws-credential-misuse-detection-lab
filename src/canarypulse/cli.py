@@ -86,10 +86,17 @@ def demo(which, out):
 def places(a, inventory):
     """Named address ranges from --aws-ranges and the inventory's `networks` map, if any."""
     named = inventory.get("networks")
-    if not a.aws_ranges and not named:
+    if not a.aws_ranges and not a.github_meta and not named:
         return None
     published = json.loads(a.aws_ranges.read_text()) if a.aws_ranges else None
-    return Places.load(published, named)
+    github = json.loads(a.github_meta.read_text()) if a.github_meta else None
+    return Places.load(published, named, github)
+
+
+GITHUB_HELP = (
+    "GitHub's address list. GitHub-hosted runners are then labelled github:actions. "
+    "Get it from https://api.github.com/meta"
+)
 
 
 RANGES_HELP = (
@@ -111,6 +118,7 @@ def main(argv=None):
     p.add_argument("--format", choices=["cloudtrail", "normalized"], default="cloudtrail")
     p.add_argument("--history", type=Path, help="Prior, already-delivered CloudTrail observations")
     p.add_argument("--aws-ranges", type=Path, help=RANGES_HELP)
+    p.add_argument("--github-meta", type=Path, help=GITHUB_HELP)
     p.add_argument("--inventory", type=Path, help="JSON arrays: canary_ids, change_roles")
     p.add_argument(
         "--as-of",
@@ -134,6 +142,7 @@ def main(argv=None):
     p.add_argument("--inventory", type=Path, help="JSON arrays: canary_ids, change_roles")
     p.add_argument("--as-of", type=int, help="Unix milliseconds; default is the next UTC midnight")
     p.add_argument("--aws-ranges", type=Path, help=RANGES_HELP)
+    p.add_argument("--github-meta", type=Path, help=GITHUB_HELP)
     p.add_argument("--out", type=Path, default=Path("lookups"))
     p = subs.add_parser("policy", help="Evaluate a trusted dry-run policy input")
     p.add_argument("path", type=Path)

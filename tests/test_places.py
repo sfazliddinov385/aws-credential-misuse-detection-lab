@@ -25,6 +25,14 @@ def test_addresses_inside_a_provider_are_one_place_per_region():
     assert places.label("cloudformation.amazonaws.com") is None
 
 
+def test_github_runners_are_one_place():
+    meta = {"actions": ["20.81.0.0/16", "2603:1030::/32"], "web": ["140.82.112.0/20"]}
+    places = Places.load(AWS, github_meta=meta)
+    assert places.label("20.81.143.7") == "github:actions"
+    assert places.label("140.82.112.5") is None
+    assert places.label("3.18.44.7") == "aws:us-east-2"
+
+
 def job(day, address, n):
     return Event(
         event_id=f"e{day}-{n}",
