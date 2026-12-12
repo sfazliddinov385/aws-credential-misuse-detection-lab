@@ -22,6 +22,13 @@ def test_late_evidence_is_invisible_until_delivery():
         assert db.execute("SELECT max(services) FROM features_all").fetchone()[0] == 3
 
 
+def test_standalone_rate_baseline_runs_and_matches_the_saved_record():
+    from eval.naive_baseline import baseline
+
+    saved = json.loads((ROOT / "eval/results/phase1-baseline.json").read_text())
+    assert baseline() == saved
+
+
 def test_full_results_meet_declared_gates():
     report = json.loads((ROOT / "eval/results/evaluation.json").read_text())
     assert report["mode"] == "full" and not set(report["held_seeds"]) & set(report["tune_seeds"])

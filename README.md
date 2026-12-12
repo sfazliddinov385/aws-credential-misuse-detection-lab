@@ -24,9 +24,11 @@ These numbers come from a test on 8.2 million made-up log events across 20 prete
 
 A second kind of attack is counted on its own: one attacker trying several stolen keys a little each, the shape of a real break-in this project first missed. CredWatch catches 81 of 100 of those. Without the signal that looks across keys it catches 35 of 100.
 
+Catching an attack is not the same as catching it in time. Of the 242 fast attacks, 201 were caught, but only 100 were caught before the attacker's last action. A fast attack can be over before AWS has delivered its logs, and no rule that reads those logs can fix that. A trap key reports at once, but only when the attacker touches it.
+
 <!-- results:end -->
 
-![Share of attacks caught, by time between actions](eval/results/recall-by-delay.png)
+![Line chart: CredWatch catches 78 to 93 percent of attacks at every speed. A rate limit catches the fastest attacks and almost none of the slow ones.](eval/results/recall-by-delay.png)
 
 **How to read this**
 
@@ -35,6 +37,10 @@ A second kind of attack is counted on its own: one attacker trying several stole
 - Slow attacks are caught because the project also looks at each credential over a full day, using signals that do not depend on speed.
 - Most of the test attacks are the hard kind: the attacker steals a key that its real owner keeps using the same day. 348 of 400 of those are caught.
 - A second kind of attack, one attacker trying several stolen keys a little each, is caught 81 times in 100. Before a signal was added for it, that was 35 in 100.
+
+**Caught is not the same as caught in time**
+
+![Bar chart: of 242 fast attacks, 201 were detected, 100 were detected before the last action and 48 were contained before it. For slow attacks the three numbers are almost equal.](eval/results/caught-in-time.png)
 
 [Full results](eval/results/summary.md) · [Terminal recording](docs/demo.cast)
 
@@ -53,6 +59,7 @@ A second kind of attack is counted on its own: one attacker trying several stole
 - On [one hour of real logs](eval/results/public.json) the rate limit fired on a real Terraform account. Most CredWatch rules could not run there, because they need 30 days of history.
 - The Splunk check uses small test files, not a full log index.
 - Real logs from a live AWS lab showed a flaw the test data could not: jobs that run inside AWS leave from a different address almost every run, so the "new network" signal fired on nearly all of their normal work. It is fixed by naming AWS's and GitHub's own address ranges. The cost is that an intruder inside the same AWS region no longer looks new by network alone, and that cost has not been measured yet. The Splunk version of the fix has not been run. [What was found](docs/aws-lab/README.md)
+- A touched trap tells an analyst that someone used the decoy. It does not say which real credential is in trouble. The test gives the trap credit for an attack because the test knows which attack touched it, and a real analyst would not know that yet.
 - The tarpit is measured against a script on one machine. Nobody knows how a real attacker reacts to it.
 - The AI agent timing test is one short run on one machine.
 - It can say an account is behaving oddly. It cannot prove an AI agent is behind it.
@@ -63,15 +70,17 @@ A second kind of attack is counted on its own: one attacker trying several stole
 
 | Signal | What it looks for | Works on slow attackers |
 | --- | --- | --- |
-| Canary tripwire | Someone used a fake key that was planted as a trap | Yes |
-| New services | An account suddenly uses many services it never used in 30 days | Yes |
-| New network | An account shows up from networks it has never used | Yes |
-| Sensitive first use | An account does something powerful for the first time, such as making a new key | Yes |
-| Unfamiliar model | An AI gateway key asks for a model its owner never uses | Yes |
-| Name tags | Attack tools that label their own work, such as `pentest-i041` | Yes |
-| Shared new source | One address that is new to three or more identities on the same day | Yes |
-| Error pivots | An account is refused, then at once tries something a little different | No |
-| Machine cadence | Looking around, then making changes, in fast bursts with pauses | No |
+| Decoy credential use | Someone used a fake key that was planted as a trap | Yes |
+| Unfamiliar API calls | An account suddenly uses many services it never used in 30 days | Yes |
+| Unfamiliar networks | An account shows up from networks it has never used | Yes |
+| Unfamiliar sensitive call | An account does something powerful for the first time, such as making a new key | Yes |
+| Unusual AI model use | An AI gateway key asks for a model its owner never uses | Yes |
+| Tool name in logs | Attack tools that label their own work, such as `pentest-i041` | Yes |
+| New network across roles | One address that is new to three or more identities on the same day | Yes |
+| New attempt after denial | An account is refused, then at once tries something a little different | No |
+| Machine-like timing | Looking around, then making changes, in fast bursts with pauses | No |
+
+![Grid: how often each signal fired at each attack speed. Unfamiliar networks and unfamiliar sensitive calls fire most often. The two speed-based signals only fire on fast attacks.](eval/results/signals-by-speed.png)
 
 **2. Two must agree.** A trap being touched raises an alarm on its own. So does one new address showing up on three or more identities in a day. Anything else needs two signals on the same credential. One signal alone is only a lead to look into.
 
@@ -119,7 +128,7 @@ More commands: `credwatch --help`.
 
 ## How it was checked
 
-- **Tests.** 62 automated tests cover the signals, the response rules, the tarpit and the data generator.
+- **Tests.** 63 automated tests cover the signals, the response rules, the tarpit and the data generator.
 - **Splunk.** All eleven queries were run in a real Splunk container and gave the same rows as the SQL version. A broken copy of each was correctly rejected. The eleven searches that read raw CloudTrail records were checked the same way and matched the Python importer. [How to run it](docs/splunk-parity.md) · [Saved result](eval/results/parity.json)
 - **Fair scoring.** The test data never tells a signal the answer. Attacks and normal jobs are built from the same list of real AWS call names, and a test enforces this. The final numbers come from 10 accounts that were never looked at while the rules were being designed. Five earlier sets were looked at and thrown out, including one that failed. [Details](eval/README.md)
 - **Repeatable.** Running the full test twice gives the same numbers.

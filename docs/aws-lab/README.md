@@ -5,10 +5,13 @@ A small real AWS account is being used to collect real CloudTrail logs for a tes
 ## What is in the account
 
 - One CloudTrail trail that records management events in all regions and saves them to S3.
-- Three small scheduled jobs, each with its own role and its own narrow permissions:
+- Four small scheduled jobs, each with its own role and its own narrow permissions. The screenshots below were taken on the first day, when there were three:
   - `lab-deploy` runs every 8 hours. It lists functions, checks stacks, tags a bucket and writes one setting.
   - `lab-logship` runs every hour. It lists log groups and streams, creates a log stream and reads alarms and metrics.
-  - `lab-app` runs every 2 hours. It reads one setting and lists buckets, tables and queues.
+  - `lab-app` runs every 2 hours. It reads one setting and lists buckets, tables and queues. From 9 December it also lists topics, keys and event rules, so the history holds a job whose work changed.
+  - `lab-audit` runs every 3 days. It was added after the screenshots, to give the history a job that runs rarely.
+- A real deployment pipeline. A GitHub Actions workflow signs in to the account with a short-lived token (no stored key), reads and writes one bucket tag and writes one setting. It runs on every push and on a schedule. GitHub does not always start scheduled runs on time, so its rhythm is uneven.
+- A real person. The account owner signs in with the AWS command line and does ordinary read-only work, in short sessions on separate days. So far these are from a home network. Sessions from a phone hotspot are planned.
 
 The jobs exist to build a history of normal activity. The detection rules need 7 days of history before a role counts as known, and an action must be seen on 2 different days to count as normal.
 

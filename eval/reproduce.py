@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 
 from credwatch import ROOT
+from eval.attacks.families import MACHINE_PACES
 from eval.datasets.fetch_public import evaluate
 from eval.figures import render
 from eval.run_eval import ALL_SIGNALS, CROSS, run
@@ -40,7 +41,28 @@ def summary(report):
     )
 
 
-def readme_block(report):
+def speed_group(pace):
+    if pace in MACHINE_PACES:
+        return "fast"
+    return "slow" if pace >= 60 else "medium"
+
+
+def in_time(records):
+    """Per speed group: attacks, found, found before the last action, contained before it."""
+    groups = {
+        name: dict(total=0, found=0, early=0, contained=0) for name in ("fast", "medium", "slow")
+    }
+    for r in records:
+        g = groups[speed_group(r["pace"])]
+        g["total"] += 1
+        if r["detected"]["combined"] is not None:
+            g["found"] += 1
+            g["early"] += r["actions_before_detection"] < r["actions"]
+            g["contained"] += r["actions_before_containment"] < r["actions"]
+    return groups
+
+
+def readme_block(report, records):
     """The plain-language results table and note that sit at the top of the README."""
     found = report["incidents"]
 
@@ -88,6 +110,14 @@ def readme_block(report):
         f"keys a little each, the shape of a real break-in this project first missed. "
         f"CredWatch catches {with_it['hits']} of {with_it['total']} of those. Without the signal "
         f"that looks across keys it catches {without['hits']} of {without['total']}."
+    )
+    fast = in_time(records)["fast"]
+    note += (
+        f"\n\nCatching an attack is not the same as catching it in time. Of the {fast['total']} "
+        f"fast attacks, {fast['found']} were caught, but only {fast['early']} were caught before "
+        f"the attacker's last action. A fast attack can be over before AWS has delivered its "
+        f"logs, and no rule that reads those logs can fix that. A trap key reports at once, but "
+        f"only when the attacker touches it."
     )
     return "\n".join(table) + "\n\n" + note
 
@@ -174,8 +204,16 @@ def report_tables(report, out):
     for name in ALL_SIGNALS:
         cell = found["all"]["without_" + name]
         lines.append(f"| {name} | {cell['hits']} | {base - cell['hits']} |")
+    records = json.loads((out / "held-incidents.json").read_text())
+    kept = sum(
+        r["detected"]["session_only"] is not None or r["detected"][CROSS] is not None
+        for r in records
+    )
+    lines.append(f"| the daily view | {kept} | {base - kept} |")
     cell = found["all"]["session_only"]
-    lines.append(f"| the daily view | {cell['hits']} | {base - cell['hits']} |")
+    lines.append(
+        f"| the daily view and {CROSS} together | {cell['hits']} | {base - cell['hits']} |"
+    )
     lines += [
         "",
         "## Legitimate jobs that paged",
@@ -206,6 +244,19 @@ def report_tables(report, out):
     lines += [
         "",
         "A single signal is a hunting lead. Only a registered canary or two agreeing signals page.",
+        "",
+        "## Caught in time",
+        "",
+        "An incident can be found after the intruder has already finished. This table counts "
+        "incidents found before the intruder's last action, and incidents where the modeled "
+        "response took effect before it. Before the last action is not the same as before any harm.",
+        "",
+        "| Pace | Incidents | Found | Found before the last action | Contained before the last action |",
+        "| --- | ---: | ---: | ---: | ---: |",
+        *[
+            f"| {name} | {g['total']} | {g['found']} | {g['early']} | {g['contained']} |"
+            for name, g in in_time(records).items()
+        ],
         "",
         "## Detection and response",
         "",
@@ -273,12 +324,13 @@ def main():
         (out / "public.json").write_text(json.dumps(evaluate(), indent=2) + "\n")
         if out == (ROOT / "eval/results").resolve():
             readme = ROOT / "README.md"
+            records = json.loads((out / "held-incidents.json").read_text())
             start, end = "<!-- results:start -->", "<!-- results:end -->"
             body = readme.read_text(encoding="utf-8")
             before, tail = body.split(start, 1)
             _, after = tail.split(end, 1)
             readme.write_text(
-                before + start + "\n\n" + readme_block(report) + "\n\n" + end + after,
+                before + start + "\n\n" + readme_block(report, records) + "\n\n" + end + after,
                 encoding="utf-8",
             )
         if not all(report["gates"].values()):

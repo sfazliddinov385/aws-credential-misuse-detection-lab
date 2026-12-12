@@ -9,7 +9,7 @@ import yaml
 from credwatch import ROOT
 from credwatch.detect.engine import store_events
 
-from .benign.archetypes import WORKLOADS, benign_events
+from .benign.archetypes import WORKLOADS, benign_events, environment
 
 
 def baseline(seed=19, days=30):
@@ -17,10 +17,12 @@ def baseline(seed=19, days=30):
     config["rate_count"] = config["reference_rate_count"]
     rows = []
     rng = Random(seed)
+    roles = environment(seed)
     for day in range(days):
         for job, workload in enumerate(WORKLOADS[:5]):
             start = 1704067200000 + day * 86400000 + job * 3600000
-            rows.extend(benign_events(workload, start, f"{day}-{job}", rng))
+            role = rng.choice(roles[workload.role_kind])
+            rows.extend(benign_events(workload, role, start, f"{day}-{job}", rng))
     with duckdb.connect() as db:
         store_events(db, rows)
         statement = (ROOT / "eval/rate.sql").read_text().format(**config)

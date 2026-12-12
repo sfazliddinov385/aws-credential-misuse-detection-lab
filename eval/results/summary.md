@@ -74,7 +74,8 @@ These incidents use two to eight stolen credentials for one to three calls each,
 | unfamiliar_model_use | 432 | 86 |
 | sensitive_first_use | 450 | 68 |
 | shared_new_source | 514 | 4 |
-| the daily view | 446 | 72 |
+| the daily view | 454 | 64 |
+| the daily view and shared_new_source together | 446 | 72 |
 
 ## Legitimate jobs that paged
 
@@ -110,6 +111,16 @@ These incidents use two to eight stolen credentials for one to three calls each,
 | shared_new_source | 37/600 (6.2%, 4.5%–8.4%) | 0.06 |
 
 A single signal is a hunting lead. Only a registered canary or two agreeing signals page.
+
+## Caught in time
+
+An incident can be found after the intruder has already finished. This table counts incidents found before the intruder's last action, and incidents where the modeled response took effect before it. Before the last action is not the same as before any harm.
+
+| Pace | Incidents | Found | Found before the last action | Contained before the last action |
+| --- | ---: | ---: | ---: | ---: |
+| fast | 242 | 201 | 100 | 48 |
+| medium | 119 | 108 | 76 | 54 |
+| slow | 239 | 209 | 207 | 205 |
 
 ## Detection and response
 

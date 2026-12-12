@@ -1,8 +1,8 @@
 {
   "seed": 19,
   "days": 30,
-  "events": 12900,
+  "events": 38754,
   "benign_sessions": 150,
-  "alerts": 150,
-  "false_alerts_per_day": 5.0
+  "alerts": 130,
+  "false_alerts_per_day": 4.333333333333333
 }
