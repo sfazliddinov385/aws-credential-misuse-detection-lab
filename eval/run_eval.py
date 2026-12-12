@@ -14,9 +14,9 @@ from statistics import median
 
 import duckdb
 
-from canarypulse import ROOT
-from canarypulse.detect.engine import config, day_view, store_events
-from canarypulse.ingest.loader import DAY, History
+from credwatch import ROOT
+from credwatch.detect.engine import config, day_view, store_events
+from credwatch.ingest.loader import DAY, History
 from eval.attacks.families import MACHINE_PACES, incident, spread
 from eval.benign.archetypes import (
     MOVE,

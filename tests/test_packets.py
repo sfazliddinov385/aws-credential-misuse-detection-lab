@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 
 import pytest
 
-from canarypulse.cli import demo
+from credwatch.cli import demo
 
 
 @pytest.mark.parametrize("case", ["canary", "ci", "developer", "gateway"])

@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from canarypulse.deception.canary_forge import token, write_bait
+from credwatch.deception.canary_forge import token, write_bait
 
 # https://github.com/gitleaks/gitleaks/blob/v8.24.2/config/gitleaks.toml
 # https://github.com/Yelp/detect-secrets/blob/v1.5.0/detect_secrets/plugins/aws.py

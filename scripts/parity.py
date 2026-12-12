@@ -17,8 +17,8 @@ from pathlib import Path
 
 import duckdb
 
-from canarypulse import ROOT
-from canarypulse.detect.engine import (
+from credwatch import ROOT
+from credwatch.detect.engine import (
     cases,
     detector_names,
     expand,
@@ -26,7 +26,7 @@ from canarypulse.detect.engine import (
     sql_fixture,
     store_events,
 )
-from canarypulse.ingest.loader import write_lookups
+from credwatch.ingest.loader import write_lookups
 
 # The eval folder is not an installed package. Make it importable when this file is run as
 # `python scripts/parity.py` from any folder.
@@ -147,7 +147,7 @@ with urllib.request.urlopen(req,context=ssl._create_unverified_context(),timeout
 
     def index_lines(self, lines, label):
         token = uuid.uuid4().hex
-        remote = f"/tmp/canarypulse-{token}.json"
+        remote = f"/tmp/credwatch-{token}.json"
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fixture.json"
             path.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
@@ -248,7 +248,7 @@ def main():
     parser.add_argument("--reuse", help="Reuse a project you started; set SPLUNK_PASSWORD")
     args = parser.parse_args()
     lab = Lab(
-        args.reuse or "canarypulse-" + uuid.uuid4().hex[:10],
+        args.reuse or "credwatch-" + uuid.uuid4().hex[:10],
         os.environ.get("SPLUNK_PASSWORD") or "Cp!" + secrets.token_hex(20),
     )
     try:

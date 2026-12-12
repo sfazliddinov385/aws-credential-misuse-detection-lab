@@ -2,10 +2,10 @@
 
 from bisect import bisect_right
 
-from canarypulse.containment.playbook import plan
-from canarypulse.containment.policy import example
-from canarypulse.containment.simulator import verify
-from canarypulse.graph.lineage import Graph, Node
+from credwatch.containment.playbook import plan
+from credwatch.containment.policy import example
+from credwatch.containment.simulator import verify
+from credwatch.graph.lineage import Graph, Node
 
 
 def response_outcome(record, detected, cfg):

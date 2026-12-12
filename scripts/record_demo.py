@@ -5,10 +5,10 @@ import json
 import time
 from pathlib import Path
 
-from canarypulse import ROOT
-from canarypulse.cli import demo
-from canarypulse.containment.simulator import verify
-from canarypulse.graph.lineage import scenario
+from credwatch import ROOT
+from credwatch.cli import demo
+from credwatch.containment.simulator import verify
+from credwatch.graph.lineage import scenario
 
 
 def record(path):
@@ -18,7 +18,7 @@ def record(path):
     def show(at, title, lines):
         time.sleep(max(0, start + at - time.perf_counter()))
         content = (
-            "\u001b[2J\u001b[HCanaryPulse  |  local terminal demo\r\n\r\n" + title + "\r\n\r\n"
+            "\u001b[2J\u001b[HCredWatch  |  local terminal demo\r\n\r\n" + title + "\r\n\r\n"
         )
         content += "\r\n".join(lines) + "\r\n"
         chunks.append([round(time.perf_counter() - start, 3), "o", content])
@@ -86,7 +86,7 @@ def record(path):
         width=88,
         height=22,
         duration=60,
-        env={"TERM": "xterm-256color", "SHELL": "CanaryPulse"},
+        env={"TERM": "xterm-256color", "SHELL": "CredWatch"},
     )
     path.write_text(
         "\n".join(json.dumps(row) for row in [header, *chunks]) + "\n", encoding="utf-8"

@@ -5,7 +5,7 @@ import json
 import shutil
 from pathlib import Path
 
-from canarypulse import ROOT
+from credwatch import ROOT
 from eval.datasets.fetch_public import evaluate
 from eval.figures import render
 from eval.run_eval import ALL_SIGNALS, CROSS, run
@@ -54,7 +54,7 @@ def readme_block(report):
         return f"{x / 3600:.1f} hours" if x >= 5400 else f"{x / 60:.0f} minutes"
 
     rows = [
-        ("CanaryPulse (all rules together)", "combined"),
+        ("CredWatch (all rules together)", "combined"),
         ("Simple rate limit, best setting", "naive"),
         ("Simple rate limit, 55 calls a minute", "naive_reference"),
     ]
@@ -86,7 +86,7 @@ def readme_block(report):
     note += (
         f"\n\nA second kind of attack is counted on its own: one attacker trying several stolen "
         f"keys a little each, the shape of a real break-in this project first missed. "
-        f"CanaryPulse catches {with_it['hits']} of {with_it['total']} of those. Without the signal "
+        f"CredWatch catches {with_it['hits']} of {with_it['total']} of those. Without the signal "
         f"that looks across keys it catches {without['hits']} of {without['total']}."
     )
     return "\n".join(table) + "\n\n" + note
@@ -259,7 +259,7 @@ def main():
     report = run(out, args.quick)
     report_tables(report, out)
     if not args.quick:
-        from canarypulse.detect.engine import config
+        from credwatch.detect.engine import config
 
         settings = config()
         if any(settings[key] != value for key, value in report["selected"].items()):

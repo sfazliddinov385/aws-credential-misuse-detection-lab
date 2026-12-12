@@ -1,6 +1,6 @@
 import json
 
-from canarypulse import ROOT
+from credwatch import ROOT
 from eval.datasets.cyberstrike_replay import run, timeline
 
 

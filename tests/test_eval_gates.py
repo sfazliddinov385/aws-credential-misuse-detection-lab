@@ -2,8 +2,8 @@ import json
 
 import duckdb
 
-from canarypulse import ROOT
-from canarypulse.detect.engine import cases, config
+from credwatch import ROOT
+from credwatch.detect.engine import cases, config
 from eval.run_eval import prepare_snapshots
 
 

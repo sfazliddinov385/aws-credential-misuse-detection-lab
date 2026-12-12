@@ -2,7 +2,7 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from canarypulse.deception.llm_client import trace
+from credwatch.deception.llm_client import trace
 
 
 class FakeModel(BaseHTTPRequestHandler):

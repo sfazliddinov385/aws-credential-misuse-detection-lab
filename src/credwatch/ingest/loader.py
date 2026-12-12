@@ -5,7 +5,7 @@ import json
 from collections import defaultdict
 from datetime import datetime
 
-from canarypulse import ROOT
+from credwatch import ROOT
 
 from .normalize import normalize
 
@@ -102,9 +102,9 @@ class History:
 
 
 LOOKUPS = {
-    "canarypulse_roles.csv": ["role_arn", "warm", "paced_role"],
-    "canarypulse_history.csv": ["role_arn", "history_key", "familiar"],
-    "canarypulse_inventory.csv": ["kind", "value", "flag"],
+    "credwatch_roles.csv": ["role_arn", "warm", "paced_role"],
+    "credwatch_history.csv": ["role_arn", "history_key", "familiar"],
+    "credwatch_inventory.csv": ["kind", "value", "flag"],
 }
 
 
@@ -148,9 +148,9 @@ def write_lookups(folder, hist, as_of, inventory=None):
         *(("change_agent", v) for v in sorted(agents)),
     ]
     tables = {
-        "canarypulse_roles.csv": roles,
-        "canarypulse_history.csv": familiar,
-        "canarypulse_inventory.csv": [{"kind": k, "value": v, "flag": 1} for k, v in listed],
+        "credwatch_roles.csv": roles,
+        "credwatch_history.csv": familiar,
+        "credwatch_inventory.csv": [{"kind": k, "value": v, "flag": 1} for k, v in listed],
     }
     folder.mkdir(parents=True, exist_ok=True)
     for name, rows in tables.items():

@@ -12,12 +12,12 @@
 | External validity | Run the same detectors on published telemetry and report event and field coverage. External unlabeled records cannot establish recall. |
 | Containment | Test explicit policy invariants and evaluate remaining paths in the declared graph. Actual enforcement and production impact require separate measurements. |
 
-Background from the design includes the [CISA advisory copy](https://www.aha.org/system/files/media/file/2026/12/isa-advisory-defending-against-malicious-us-of-agentic-ai-frameworks-11-30-2026.pdf) and [CSA deception research](https://labs.cloudsecurityalliance.org/research/csa-research-note-artex-counter-exploitation-deception-20261/). The published uptake and tarpit observations describe individual studies. They are not CanaryPulse performance results.
+Background from the design includes the [CISA advisory copy](https://www.aha.org/system/files/media/file/2026/12/isa-advisory-defending-against-malicious-us-of-agentic-ai-frameworks-11-30-2026.pdf) and [CSA deception research](https://labs.cloudsecurityalliance.org/research/csa-research-note-artex-counter-exploitation-deception-20261/). The published uptake and tarpit observations describe individual studies. They are not CredWatch performance results.
 
 
 ## Source audit, 4 December 2026
 
-| Reported observation | Use in CanaryPulse |
+| Reported observation | Use in CredWatch |
 | --- | --- |
 | The MadPot report describes about a quarter of actions less than half a second apart and pauses of 30–68 s. The fastest first contact with a newly deployed sensor was 87 s. | Only the published aggregate timing is represented in the synthetic family. No event-by-event MadPot trace is available here. [AWS, 3 December 2026](https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence) |
 | CISA describes fast bursts, egress monitoring and preauthorized response in its advisory on agentic offensive frameworks. | Motivates testing signals and documenting owner authorization. [CISA advisory, 30 November 2026, AHA mirror](https://www.aha.org/system/files/media/file/2026/12/isa-advisory-defending-against-malicious-us-of-agentic-ai-frameworks-11-30-2026.pdf) |

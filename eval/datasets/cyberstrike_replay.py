@@ -23,11 +23,11 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from canarypulse import ROOT
-from canarypulse.detect.engine import config
-from canarypulse.ingest.loader import DAY, History
-from canarypulse.ingest.normalize import normalize
-from canarypulse.report.packet import packet
+from credwatch import ROOT
+from credwatch.detect.engine import config
+from credwatch.ingest.loader import DAY, History
+from credwatch.ingest.normalize import normalize
+from credwatch.report.packet import packet
 
 SOURCE = "203.0.113.11"  # stands in for the single external address in the report
 ACCOUNTS = {"A": "111111111111", "B": "222222222222", "C": "333333333333", "D": "444444444444"}
@@ -293,7 +293,7 @@ def replay(reading):
 def _signal_rows(batch):
     import duckdb
 
-    from canarypulse.detect.engine import detector_names, query_rows, store_events
+    from credwatch.detect.engine import detector_names, query_rows, store_events
 
     with duckdb.connect() as db:
         store_events(db, batch)

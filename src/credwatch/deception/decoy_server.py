@@ -143,7 +143,7 @@ class Handler(BaseHTTPRequestHandler):
                     result = {
                         "protocolVersion": "2025-03-26",
                         "capabilities": {"tools": {}},
-                        "serverInfo": {"name": "CanaryPulse", "version": "0.1"},
+                        "serverInfo": {"name": "CredWatch", "version": "0.1"},
                     }
                 elif method == "tools/list":
                     held = self.server.tripped(self.client_address[0])
@@ -204,7 +204,7 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 self.server.events.append(observation)
                 if self.server.journal is not None:
-                    from canarypulse.ingest.models import Event
+                    from credwatch.ingest.models import Event
 
                     observed = Event(
                         event_id=observation["event_id"],

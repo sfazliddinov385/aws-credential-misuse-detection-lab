@@ -1,4 +1,4 @@
-from canarypulse.ingest.normalize import normalize
+from credwatch.ingest.normalize import normalize
 
 
 def test_ci_role_history_and_sessions():

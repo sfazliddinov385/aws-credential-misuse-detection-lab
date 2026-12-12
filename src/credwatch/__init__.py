@@ -1,4 +1,4 @@
-"""CanaryPulse detection engineering toolkit."""
+"""CredWatch detection engineering toolkit."""
 
 from pathlib import Path
 

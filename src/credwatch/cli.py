@@ -106,7 +106,7 @@ RANGES_HELP = (
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="canarypulse", description=__doc__)
+    parser = argparse.ArgumentParser(prog="credwatch", description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
     p = subs.add_parser("demo", help="Run a local sensor or a recorded case")
     p.add_argument("--case", choices=["canary", "ci", "developer", "gateway"], default="canary")
@@ -246,7 +246,7 @@ def main(argv=None):
         if a.out:
             cmd.extend(["--out", str(a.out.resolve())])
         elif ROOT.name == "_assets":
-            cmd.extend(["--out", str(Path.cwd() / "canarypulse-results")])
+            cmd.extend(["--out", str(Path.cwd() / "credwatch-results")])
         subprocess.run(cmd, cwd=ROOT, check=True)
 
 

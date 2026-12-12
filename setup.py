@@ -11,7 +11,7 @@ class BuildWithAssets(build_py):
     def run(self):
         super().run()
         root = Path(__file__).resolve().parent
-        target = Path(self.build_lib) / "canarypulse" / "_assets"
+        target = Path(self.build_lib) / "credwatch" / "_assets"
         for folder in ["detections", "policies", "eval"]:
             shutil.copytree(
                 root / folder,

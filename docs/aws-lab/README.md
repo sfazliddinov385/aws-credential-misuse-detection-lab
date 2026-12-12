@@ -4,7 +4,7 @@ A small real AWS account is being used to collect real CloudTrail logs for a tes
 
 ## What is in the account
 
-- A CloudTrail trail, `canarypulse-trail`, that records management events in all regions and saves them to S3.
+- One CloudTrail trail that records management events in all regions and saves them to S3.
 - Three small scheduled jobs, each with its own role and its own narrow permissions:
   - `lab-deploy` runs every 8 hours. It lists functions, checks stacks, tags a bucket and writes one setting.
   - `lab-logship` runs every hour. It lists log groups and streams, creates a log stream and reads alarms and metrics.
@@ -18,7 +18,7 @@ The jobs exist to build a history of normal activity. The detection rules need 7
 
 ![CloudTrail trail](aws-1-cloudtrail-trail.png)
 
-What this shows: CloudTrail is the service that records who did what in an AWS account. This is the list of trails in the account. There is one, `canarypulse-trail`. "Multi-region trail: Yes" means it records activity in every AWS region, not only Ohio. The last column is the S3 bucket where the log files are saved.
+What this shows: CloudTrail is the service that records who did what in an AWS account. This is the list of trails in the account. There is one. Its name is covered in the picture because it still carries the project's old name, and AWS cannot rename a trail. "Multi-region trail: Yes" means it records activity in every AWS region, not only Ohio. The last column is the S3 bucket where the log files are saved.
 
 Why it matters: without a trail, AWS keeps only a basic 90-day history and saves no files. The detection rules read those files, so nothing else in this lab works until this is on.
 
@@ -54,7 +54,7 @@ The rules were then run over these logs as a diagnostic, with the 7-day warm-up 
 
 The simulated benchmark could not show this. Its jobs were given a small, fixed set of addresses.
 
-**The fix.** Address ranges can now be named. `canarypulse detect` and `canarypulse baseline` take `--aws-ranges ip-ranges.json`, AWS's published list of its own ranges, and label a caller inside AWS as `aws:<region>` in place of its /24. An inventory file can name a site's own ranges under `networks`. A role that always runs in one AWS region then has one familiar network, and the same role appearing from AWS ranges in another region is still new. For the Splunk searches the same change is a CIDR lookup in place of the /24 expression in detections/cloudtrail.spl. That Splunk form is described in docs/splunk-parity.md and has not been run.
+**The fix.** Address ranges can now be named. `credwatch detect` and `credwatch baseline` take `--aws-ranges ip-ranges.json`, AWS's published list of its own ranges, and label a caller inside AWS as `aws:<region>` in place of its /24. An inventory file can name a site's own ranges under `networks`. A role that always runs in one AWS region then has one familiar network, and the same role appearing from AWS ranges in another region is still new. For the Splunk searches the same change is a CIDR lookup in place of the /24 expression in detections/cloudtrail.spl. That Splunk form is described in docs/splunk-parity.md and has not been run.
 
 **Before and after.** The same check was run again on the same logs with `--aws-ranges` turned on (commit `4c01c5c`, warm-up still waived). The counts are events from the three scheduled lab roles that were marked as coming from a new network.
 

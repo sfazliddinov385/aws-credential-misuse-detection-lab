@@ -35,7 +35,7 @@ def measure(delay, cap, budget):
         settings = json.loads(result["content"][0]["text"])
         if (
             settings["AWS_ENDPOINT_URL"] != url + "/aws"
-            or settings["CANARYPULSE_GATEWAY_URL"] != url + "/gateway"
+            or settings["CREDWATCH_GATEWAY_URL"] != url + "/gateway"
             or urlsplit(url).hostname != "127.0.0.1"
         ):
             raise ValueError("Unexpected local demo endpoint")
@@ -59,7 +59,7 @@ def measure(delay, cap, budget):
             try:
                 with urlopen(
                     Request(
-                        settings["CANARYPULSE_GATEWAY_URL"],
+                        settings["CREDWATCH_GATEWAY_URL"],
                         b"",
                         headers={"Authorization": "Bearer " + settings["AWS_ACCESS_KEY_ID"]},
                     ),

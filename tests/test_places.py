@@ -1,6 +1,6 @@
-from canarypulse.ingest.loader import History, review
-from canarypulse.ingest.models import Event
-from canarypulse.ingest.normalize import Places, network_for
+from credwatch.ingest.loader import History, review
+from credwatch.ingest.models import Event
+from credwatch.ingest.normalize import Places, network_for
 
 AWS = {
     "prefixes": [

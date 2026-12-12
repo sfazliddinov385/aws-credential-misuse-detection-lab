@@ -1,6 +1,6 @@
 """Read-only verification of a proposed action list against explicit graph assumptions."""
 
-from canarypulse.graph.lineage import reachable
+from credwatch.graph.lineage import reachable
 
 
 def verify(graph, disabled=(), cutoffs=None, now=30):

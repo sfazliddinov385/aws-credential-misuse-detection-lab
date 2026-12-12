@@ -3,7 +3,7 @@ from pathlib import Path
 
 import duckdb
 
-from canarypulse.detect.engine import detector_names, query_rows, store_events
+from credwatch.detect.engine import detector_names, query_rows, store_events
 
 
 def packet(events):
@@ -100,7 +100,7 @@ def write_packet(report, directory):
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "case.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     text = [
-        "# CanaryPulse case packet",
+        "# CredWatch case packet",
         "",
         f"Observations: {report['records']}  |  Correlated alerts: {len(report['alerts'])}",
         "",

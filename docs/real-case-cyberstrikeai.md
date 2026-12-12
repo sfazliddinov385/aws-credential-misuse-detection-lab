@@ -4,7 +4,7 @@
 
 Elastic Security Labs published a report on a real intrusion: one server running the CyberStrikeAI attack tooling used stolen credentials for eight AWS identities in four accounts between 30 September and 16 October 2026. [Their report](https://www.elastic.co/security-labs/threat-command/cyberstrikeai-aws-cloudtrail-intrusion)
 
-Elastic did not publish the raw logs. They did publish which identity made which call, in what order, and the gaps between calls. `eval/datasets/cyberstrike_replay.py` rebuilds that sequence as CloudTrail records and runs the CanaryPulse rules on it.
+Elastic did not publish the raw logs. They did publish which identity made which call, in what order, and the gaps between calls. `eval/datasets/cyberstrike_replay.py` rebuilds that sequence as CloudTrail records and runs the CredWatch rules on it.
 
 This is a reconstruction. Account IDs, key IDs, times of day, the source address and two weeks of ordinary activity for each identity are invented, because the report does not give them. The order, the gaps, the identities and the single source address come from the report.
 

@@ -7,8 +7,8 @@ choices, documented in eval/README.md. They are not fitted to any production acc
 from dataclasses import dataclass, field
 from random import Random
 
-from canarypulse.ingest.models import Event
-from canarypulse.ingest.normalize import sensitive_for, stage_for
+from credwatch.ingest.models import Event
+from credwatch.ingest.normalize import sensitive_for, stage_for
 from eval.catalog import ALL, READS, calls
 from eval.lag_model import arrival
 

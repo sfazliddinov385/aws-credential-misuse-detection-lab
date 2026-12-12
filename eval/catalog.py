@@ -1,7 +1,7 @@
 """AWS API names used by the synthetic workloads. Names only; nothing here calls AWS.
 
 Benign jobs and injected incidents draw from this one catalog, and both get their stage
-from canarypulse.ingest.normalize.stage_for. A generator never hands a detector a label.
+from credwatch.ingest.normalize.stage_for. A generator never hands a detector a label.
 """
 
 CATALOG = {

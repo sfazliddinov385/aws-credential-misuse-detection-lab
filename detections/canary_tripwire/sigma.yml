@@ -2,7 +2,7 @@ title: Registered Canary Identifier Presented
 id: 9655a31f-cfd2-4134-bde1-33aaa923dd19
 status: experimental
 logsource:
-  product: canarypulse
+  product: credwatch
   service: normalized
 detection:
   selection:

@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from jsonschema import Draft7Validator
 
-from canarypulse import ROOT
+from credwatch import ROOT
 
 
 @lru_cache

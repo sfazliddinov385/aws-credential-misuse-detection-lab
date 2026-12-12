@@ -30,7 +30,7 @@ provider "aws" {
 }
 
 resource "aws_iam_user" "canary" {
-  name = "canarypulse-decoy"
+  name = "credwatch-decoy"
 }
 
 resource "aws_iam_access_key" "canary" {

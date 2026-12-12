@@ -5,8 +5,8 @@ from pathlib import Path
 import duckdb
 import yaml
 
-from canarypulse import ROOT
-from canarypulse.ingest.models import Event
+from credwatch import ROOT
+from credwatch.ingest.models import Event
 
 
 def config():
@@ -46,7 +46,7 @@ def expand(detector, extension, source="normalized"):
     query = query.replace("@sessions:day@", day_view(common, extension))
     values = config()
     if source == "cloudtrail":
-        from canarypulse.ingest.normalize import SENSITIVE, WRITE_PREFIXES
+        from credwatch.ingest.normalize import SENSITIVE, WRITE_PREFIXES
 
         query = (root / "cloudtrail.spl").read_text() + query
         values = {

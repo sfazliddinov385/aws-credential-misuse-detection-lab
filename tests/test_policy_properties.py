@@ -2,7 +2,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from canarypulse.containment.policy import decide, example
+from credwatch.containment.policy import decide, example
 
 
 @pytest.mark.parametrize("tier", ["prod_cicd", "break_glass"])

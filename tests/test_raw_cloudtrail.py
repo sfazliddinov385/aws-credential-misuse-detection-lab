@@ -2,9 +2,9 @@ import csv
 
 import duckdb
 
-from canarypulse.detect.engine import detector_names, expand, query_rows, store_events
-from canarypulse.ingest.loader import LOOKUPS, write_lookups
-from canarypulse.ingest.normalize import network_for
+from credwatch.detect.engine import detector_names, expand, query_rows, store_events
+from credwatch.ingest.loader import LOOKUPS, write_lookups
+from credwatch.ingest.normalize import network_for
 from eval.datasets.raw_fixture import CANARY_KEY, DANA_KEY, INVENTORY, reference
 
 
@@ -47,14 +47,14 @@ def test_lookup_files_say_what_the_importer_decided(tmp_path):
     assert names == sorted(LOOKUPS)
     tables = {n: list(csv.DictReader((tmp_path / n).open(encoding="utf-8"))) for n in names}
     assert all(rows[0] == dict.fromkeys(LOOKUPS[n], "-") for n, rows in tables.items())
-    warm = {r["role_arn"]: r["warm"] == "1" for r in tables["canarypulse_roles.csv"]}
-    known = {(r["role_arn"], r["history_key"]) for r in tables["canarypulse_history.csv"]}
+    warm = {r["role_arn"]: r["warm"] == "1" for r in tables["credwatch_roles.csv"]}
+    known = {(r["role_arn"], r["history_key"]) for r in tables["credwatch_history.csv"]}
     for e in events:
         is_warm = warm.get(e.role_arn, False)
         assert e.warm == is_warm
         assert e.novel == (is_warm and (e.role_arn, f"api|{e.service}|{e.api}") not in known)
         assert e.new_network == (is_warm and (e.role_arn, f"network|{e.network}") not in known)
-    listed = {(r["kind"], r["value"]) for r in tables["canarypulse_inventory.csv"]}
+    listed = {(r["kind"], r["value"]) for r in tables["credwatch_inventory.csv"]}
     assert ("canary_key", CANARY_KEY) in listed
     assert ("change_role", INVENTORY["change_roles"][0]) in listed
 
@@ -62,9 +62,9 @@ def test_lookup_files_say_what_the_importer_decided(tmp_path):
 def test_raw_searches_render_for_every_detector():
     for name in detector_names():
         text = expand(name, "spl", "cloudtrail")
-        assert text.startswith("| dedup eventID") and "canarypulse_history.csv" in text
+        assert text.startswith("| dedup eventID") and "credwatch_history.csv" in text
         assert "{" not in text.replace("resources{}", "") and "@" not in text
-    assert "canarypulse_history" not in expand("correlation", "spl")
+    assert "credwatch_history" not in expand("correlation", "spl")
 
 
 def test_default_network_label():

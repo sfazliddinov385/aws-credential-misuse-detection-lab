@@ -1,7 +1,7 @@
 import pytest
 
-from canarypulse.containment.simulator import verify
-from canarypulse.graph.lineage import scenario
+from credwatch.containment.simulator import verify
+from credwatch.graph.lineage import scenario
 
 
 @pytest.mark.parametrize(

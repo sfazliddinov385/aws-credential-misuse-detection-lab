@@ -23,15 +23,15 @@ The local workflow ran twice against separate checkouts. The original run compar
 
 ## Searches that read raw CloudTrail
 
-`canarypulse query correlation spl --source cloudtrail` prints a search that starts from raw CloudTrail events (the `aws:cloudtrail` sourcetype of the Splunk Add-on for AWS, or any sourcetype that extracts the JSON fields). The first part, detections/cloudtrail.spl, rebuilds the same fields the Python importer produces: the role behind an assumed-role session, the credential, the stage of each call, sensitive operations, denials and a default network label (the caller's /24).
+`credwatch query correlation spl --source cloudtrail` prints a search that starts from raw CloudTrail events (the `aws:cloudtrail` sourcetype of the Splunk Add-on for AWS, or any sourcetype that extracts the JSON fields). The first part, detections/cloudtrail.spl, rebuilds the same fields the Python importer produces: the role behind an assumed-role session, the credential, the stage of each call, sensitive operations, denials and a default network label (the caller's /24).
 
-Role history comes from three lookup files, written by `canarypulse baseline history.json --inventory inventory.json --out lookups/`:
+Role history comes from three lookup files, written by `credwatch baseline history.json --inventory inventory.json --out lookups/`:
 
 | File | What it holds |
 | --- | --- |
-| canarypulse_roles.csv | Each role, whether it has a week of history, whether it is machine-paced |
-| canarypulse_history.csv | Each operation and network a role used on at least two of the last 30 days |
-| canarypulse_inventory.csv | Registered canary keys, and roles and user agents registered as planned change |
+| credwatch_roles.csv | Each role, whether it has a week of history, whether it is machine-paced |
+| credwatch_history.csv | Each operation and network a role used on at least two of the last 30 days |
+| credwatch_inventory.csv | Registered canary keys, and roles and user agents registered as planned change |
 
 Copy them into a Splunk app's `lookups` folder and re-create them once a day. A site with its own address plan should replace the /24 label with a CIDR lookup of its offices, VPN ranges and CI runners.
 

@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from canarypulse import ROOT
+from credwatch import ROOT
 from eval.attacks.families import published_gaps
 from eval.run_eval import SIGNALS
 

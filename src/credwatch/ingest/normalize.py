@@ -15,7 +15,7 @@ WRITE_PREFIXES = (
 
 
 def _sensitive_operations():
-    from canarypulse import ROOT
+    from credwatch import ROOT
 
     data = json.loads((ROOT / "detections/sensitive_operations.json").read_text())
     return frozenset(data["operations"])

@@ -1,4 +1,4 @@
-# CanaryPulse case packet
+# CredWatch case packet
 
 Observations: 10  |  Correlated alerts: 1
 

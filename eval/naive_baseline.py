@@ -6,8 +6,8 @@ from random import Random
 import duckdb
 import yaml
 
-from canarypulse import ROOT
-from canarypulse.detect.engine import store_events
+from credwatch import ROOT
+from credwatch.detect.engine import store_events
 
 from .benign.archetypes import WORKLOADS, benign_events
 

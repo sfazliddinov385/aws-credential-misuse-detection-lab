@@ -20,9 +20,9 @@ from pathlib import Path
 import duckdb
 import yaml
 
-from canarypulse import ROOT
-from canarypulse.detect.engine import detector_names, query_rows, store_events
-from canarypulse.ingest.loader import import_trace
+from credwatch import ROOT
+from credwatch.detect.engine import detector_names, query_rows, store_events
+from credwatch.ingest.loader import import_trace
 
 REV = "282ddc739c551822584515f10fc7849d1f736bba"
 FILES = {

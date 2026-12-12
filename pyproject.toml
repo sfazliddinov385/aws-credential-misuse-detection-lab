@@ -3,7 +3,7 @@ requires = ["setuptools>=70", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "canarypulse"
+name = "credwatch"
 version = "0.1.0"
 description = "Replay cloud audit events and evaluate explainable credential-misuse detections."
 requires-python = ">=3.11"
@@ -13,7 +13,7 @@ dependencies = ["duckdb==1.4.3", "boto3>=1.35,<2", "pydantic>=2.10,<3", "PyYAML>
 dev = ["pytest>=8,<9", "hypothesis>=6,<7", "ruff>=0.9,<1", "matplotlib>=3.8,<4"]
 
 [project.scripts]
-canarypulse = "canarypulse.cli:main"
+credwatch = "credwatch.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

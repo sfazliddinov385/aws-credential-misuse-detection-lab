@@ -10,7 +10,7 @@ import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from canarypulse.ingest.loader import import_trace, review
+from credwatch.ingest.loader import import_trace, review
 
 ACCOUNT = "111122223333"
 DAY0 = datetime(2024, 3, 10, tzinfo=timezone.utc)

@@ -8,8 +8,8 @@ import tempfile
 from itertools import product
 from pathlib import Path
 
-from canarypulse import ROOT
-from canarypulse.containment.policy import decide, example
+from credwatch import ROOT
+from credwatch.containment.policy import decide, example
 
 
 def run(opa, regal):

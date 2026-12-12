@@ -13,7 +13,7 @@ def bait(endpoint, identifier):
         "AWS_ACCESS_KEY_ID": identifier,
         "AWS_SECRET_ACCESS_KEY": secrets.token_urlsafe(30),
         "AWS_ENDPOINT_URL": endpoint + "/aws",
-        "CANARYPULSE_GATEWAY_URL": endpoint + "/gateway",
+        "CREDWATCH_GATEWAY_URL": endpoint + "/gateway",
         "AWS_DEFAULT_REGION": "us-east-1",
     }
 

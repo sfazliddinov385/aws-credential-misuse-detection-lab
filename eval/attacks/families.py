@@ -7,8 +7,8 @@ shared stage_for mapping and history flags come from the same enrichment benign 
 
 from random import Random
 
-from canarypulse.ingest.models import Event
-from canarypulse.ingest.normalize import sensitive_for, stage_for
+from credwatch.ingest.models import Event
+from credwatch.ingest.normalize import sensitive_for, stage_for
 from eval.benign.archetypes import NETS, credential_for
 from eval.catalog import CATALOG
 from eval.lag_model import arrival

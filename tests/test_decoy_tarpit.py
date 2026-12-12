@@ -3,11 +3,11 @@ from io import StringIO
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from canarypulse.deception.canary_forge import bait
-from canarypulse.deception.decoy_server import serving
-from canarypulse.deception.scripted_client import rpc
-from canarypulse.ingest.models import Event
-from canarypulse.report.packet import packet
+from credwatch.deception.canary_forge import bait
+from credwatch.deception.decoy_server import serving
+from credwatch.deception.scripted_client import rpc
+from credwatch.ingest.models import Event
+from credwatch.report.packet import packet
 
 
 def test_trip_and_regular_use():
@@ -49,7 +49,7 @@ def test_sensor_journal_replays_nested_gateway_path():
 
 
 def test_holds_escalate_then_stop_at_the_budget(monkeypatch):
-    from canarypulse.deception import decoy_server
+    from credwatch.deception import decoy_server
 
     slept = []
     monkeypatch.setattr(decoy_server.time, "sleep", slept.append)
@@ -66,7 +66,7 @@ def test_holds_escalate_then_stop_at_the_budget(monkeypatch):
 
 
 def test_holds_cannot_exhaust_the_sensor(monkeypatch):
-    from canarypulse.deception import decoy_server
+    from credwatch.deception import decoy_server
 
     slept = []
     monkeypatch.setattr(decoy_server.time, "sleep", slept.append)

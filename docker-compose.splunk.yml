@@ -1,7 +1,7 @@
 services:
   splunk:
     image: splunk/splunk:10.0.1@sha256:4a5ce5a7b4e84a87396f0664895095c6510a0f2bf52e8747a373c7357f3ee313
-    hostname: canarypulse-splunk
+    hostname: credwatch-splunk
     environment:
       SPLUNK_START_ARGS: ${SPLUNK_START_ARGS:?Set after accepting the Splunk license}
       SPLUNK_GENERAL_TERMS: ${SPLUNK_GENERAL_TERMS:?Set after accepting the current Splunk General Terms}
