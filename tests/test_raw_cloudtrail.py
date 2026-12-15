@@ -70,4 +70,12 @@ def test_raw_searches_render_for_every_detector():
 def test_default_network_label():
     assert network_for("198.51.100.23") == "198.51.100.0/24"
     assert network_for("cloudformation.amazonaws.com") == "cloudformation.amazonaws.com"
-    assert network_for("2001:db8::1") == "2001:db8::1"
+    assert network_for("2001:db8::1") == "2001:db8::/64"
+    # One home connection, two days, two addresses: the same network.
+    assert (
+        network_for("2600:1702:5410:c280:d4f5:92be:2a55:8470")
+        == network_for("2600:1702:5410:c280:507c:f97c:b060:5e7a")
+        == "2600:1702:5410:c280::/64"
+    )
+    assert network_for("2600:1702:5410:c281::1") != network_for("2600:1702:5410:c280::1")
+    assert network_for("not:an:address") == "not:an:address"

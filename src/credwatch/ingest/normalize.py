@@ -30,12 +30,21 @@ def sensitive_for(service, api):
 
 
 def network_for(source_ip):
-    """Default network label for a raw trail: the /24 of an IPv4 caller, else the value itself.
+    """Default network label for a raw trail: an IPv4 caller's /24, an IPv6 caller's /64.
+
+    Anything else, such as a service name, is kept as it is. A home or mobile connection hands a
+    device a new IPv6 address often, and only the first half (the /64) names the network. Real
+    CloudTrail showed one home connection on four different IPv6 addresses in four days.
 
     A site with an address plan should replace this with its own office, VPN and runner ranges.
     """
     if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", source_ip):
         return source_ip.rsplit(".", 1)[0] + ".0/24"
+    if ":" in source_ip:
+        try:
+            return str(ipaddress.ip_network(f"{source_ip}/64", strict=False))
+        except ValueError:
+            return source_ip
     return source_ip
 
 

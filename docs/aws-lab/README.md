@@ -79,6 +79,25 @@ Two things are still marked new after the fix, and both are left as they are:
 
 **What this fix costs.** A wide label is easier to hide inside. An intruder who uses a stolen key from a machine in the same AWS region, or from their own GitHub runner, now arrives from a network the role already knows, where the /24 label would have marked them as new. The other signals do not depend on the network and still apply. A site that knows its own exit addresses should name those exact ranges in the inventory file under `networks`, which win over both lists. How much detection this trade gives up has not been measured. The blind attack test includes attacks from inside the same region for that reason.
 
+## Second finding from the real logs, 15 December 2026
+
+The account owner's home connection uses IPv6 some of the time, and it hands his PC a different IPv6 address every day.
+
+| Day (UTC) | Events from IPv6 | Address ends in |
+| --- | ---: | --- |
+| 5 December | 15 | `d4f5:92be:2a55:8470` |
+| 10 December | 6 | `507c:f97c:b060:5e7a` |
+| 12 December | 3 | `7040:7350:c7fb:3632` |
+| 15 December | 1 | `51b4:c4a4:6b01:2d3c` |
+
+The first half of the address, `2600:1702:5410:c280`, is the same on all four days. That half names the home network. The rules labelled an IPv4 caller by its /24 block but labelled an IPv6 caller by its whole address. So this one home network counted as four different networks, and it could never become familiar, because a network has to be seen on two different days.
+
+Only 25 events are involved so far, and none of them raised a page. But the flaw does not go away with time. Every day this user worked over IPv6 would have added one "new network" mark, and one more signal on the same session would have paged on the account's own owner.
+
+**The fix.** An IPv6 caller is now labelled by its /64, which is the first half of the address. With that label the four addresses above are one network, `2600:1702:5410:c280::/64`. It was seen on 5 and 10 December, so from 12 December it counts as familiar.
+
+This fix is in the Python importer only. The Splunk search in detections/cloudtrail.spl still labels an IPv6 caller by its whole address. That difference is written down in docs/splunk-parity.md and has not been closed.
+
 ## What happens next
 
 After a week of history: plant a canary key, run a standard attack tool and a local AI agent against the account, export the logs, run the rules on them in Python and in Splunk, and report what was caught and what was missed.
