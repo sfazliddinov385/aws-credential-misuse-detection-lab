@@ -1,0 +1,8 @@
+{
+  "canary_ids": [
+    "AKIASGV3RDIGBCBAKARH"
+  ],
+  "canary_arns": [
+    "arn:aws:iam::151790885388:user/svc-backup"
+  ]
+}

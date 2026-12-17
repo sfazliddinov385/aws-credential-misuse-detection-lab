@@ -10,7 +10,7 @@ A small real AWS account is being used to collect real CloudTrail logs for a tes
   - `lab-logship` runs every hour. It lists log groups and streams, creates a log stream and reads alarms and metrics.
   - `lab-app` runs every 2 hours. It reads one setting and lists buckets, tables and queues. From 9 December it also lists topics, keys and event rules, so the history holds a job whose work changed.
   - `lab-audit` runs every 3 days. It was added after the screenshots, to give the history a job that runs rarely.
-- A real deployment pipeline. A GitHub Actions workflow signs in to the account with a short-lived token (no stored key), reads and writes one bucket tag and writes one setting. It runs on every push and on a schedule. GitHub does not always start scheduled runs on time, so its rhythm is uneven.
+- A real deployment pipeline. A GitHub Actions workflow signs in to the account with a short-lived token (no stored key), reads and writes one bucket tag and writes one setting. The `lab-deploy` job writes the same tag, so the two overwrite each other, the way two deploy tools sharing one resource would. It runs on every push and on a schedule. GitHub does not always start scheduled runs on time, so its rhythm is uneven.
 - A real person. The account owner signs in with the AWS command line and does ordinary read-only work, in short sessions on separate days. So far these are from a home network. Sessions from a phone hotspot are planned.
 
 The jobs exist to build a history of normal activity. The detection rules need 7 days of history before a role counts as known, and an action must be seen on 2 different days to count as normal.
@@ -77,7 +77,7 @@ Two things are still marked new after the fix, and both are left as they are:
 
 **Second fix, same day.** `--github-meta meta.json` takes GitHub's published address list and labels its hosted runners `github:actions`. Run again on the same logs with both lists on, the pipeline's events marked new went from 12, 24, 24 and 1 on the four days to 0 on each. The only events still marked new are `lab-audit` on its second day and the account owner's own session, and the page on that session is still raised.
 
-**What this fix costs.** A wide label is easier to hide inside. An intruder who uses a stolen key from a machine in the same AWS region, or from their own GitHub runner, now arrives from a network the role already knows, where the /24 label would have marked them as new. The other signals do not depend on the network and still apply. A site that knows its own exit addresses should name those exact ranges in the inventory file under `networks`, which win over both lists. How much detection this trade gives up has not been measured. The blind attack test includes attacks from inside the same region for that reason.
+**What this fix costs.** A wide label is easier to hide inside. An intruder who uses a stolen key from a machine in the same AWS region, or from their own GitHub runner, now arrives from a network the role already knows, where the /24 label would have marked them as new. The other signals do not depend on the network and still apply. A site that knows its own exit addresses should name those exact ranges in the inventory file under `networks`, which win over both lists. The simulated benchmark gives an estimate of the cost. It has a slice of attacks run from inside the victim's own network, which is what a wide label turns a same-region attacker into: 109 of 153 of those were caught (71%), against 409 of 447 (91%) for attacks from a different network. So for a role that runs inside AWS, an attacker in the same region is caught about 20 points less often. That is an estimate from made-up data, not a measurement on this lab. The blind attack test includes attacks from inside the same region to measure it directly.
 
 ## Second finding from the real logs, 15 December 2026
 
@@ -97,6 +97,21 @@ Only 25 events are involved so far, and none of them raised a page. But the flaw
 **The fix.** An IPv6 caller is now labelled by its /64, which is the first half of the address. With that label the four addresses above are one network, `2600:1702:5410:c280::/64`. It was seen on 5 and 10 December, so from 12 December it counts as familiar.
 
 This fix is in the Python importer only. The Splunk search in detections/cloudtrail.spl still labels an IPv6 caller by its whole address. That difference is written down in docs/splunk-parity.md and has not been closed.
+
+## A limit the hotspot sessions showed, 17 December 2026
+
+The account owner worked from a phone hotspot on two days. The plan was that two days would make the hotspot a familiar network. It did not work, because the phone carrier gave a different address each time:
+
+| Day (UTC) | Hotspot address |
+| --- | --- |
+| 15 December | `68.23.133.200` |
+| 17 December | `69.211.179.42` |
+
+These are in different address blocks, so the rules see two unrelated networks. A user on a phone hotspot will get one "new network" mark on every session. That mark alone does not page, because a page needs a second signal. This is left as a known limit. Grouping a whole phone carrier into one network would be far too wide to mean anything.
+
+## The trap key
+
+A user named `svc-backup` was created on 17 December with one access key and no permissions at all. Nothing uses it, so any use is an alarm. Its key ID and ARN are registered in [inventory.json](inventory.json). The secret half of the key is kept off this repository.
 
 ## What happens next
 
